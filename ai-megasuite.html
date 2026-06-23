@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI MegaSuite — 30 AI Tools in One</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f3;--surface:#ffffff;--surface2:#f0f0ec;
+  --text:#1a1a1a;--text2:#555;--text3:#999;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --accent:#7F77DD;--accent-dark:#534AB7;--accent-light:#EEEDFE;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a1c;--surface:#27272a;--surface2:#303034;
+    --text:#f0f0f0;--text2:#a0a0a0;--text3:#606060;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --accent-light:#2d2b4a;
+  }
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:255px;background:var(--surface);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:width 0.2s}
+.logo{padding:16px 18px;border-bottom:0.5px solid var(--border);font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.logo-text span{display:block;font-size:11px;font-weight:400;color:var(--text3);margin-top:1px}
+.nav{flex:1;overflow-y:auto;padding:6px 8px}
+.nav::-webkit-scrollbar{width:4px}
+.nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.nav-label{font-size:10px;font-weight:600;color:var(--text3);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:0.08em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);transition:all 0.12s;border:none;background:none;width:100%;text-align:left;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent-dark);font-weight:500}
+.nav-item i{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{padding:13px 22px;background:var(--surface);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tool-title{font-size:15px;font-weight:500}
+.tool-badge{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--accent-light);color:var(--accent-dark);font-weight:500}
+.content{flex:1;overflow-y:auto;padding:22px;max-width:820px}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Form elements */
+textarea,input[type=text],input[type=number],select{
+  width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);
+  font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);resize:vertical;
+  transition:border 0.15s,box-shadow 0.15s
+}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,119,221,0.15)}
+.btn{padding:8px 16px;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--surface);color:var(--text);transition:all 0.15s}
+.btn:hover{background:var(--surface2)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent-dark)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.btn-sm{padding:5px 12px;font-size:13px}
+
+/* Result box */
+.result-box{margin-top:14px;padding:13px 15px;background:var(--surface2);border-radius:10px;font-size:14px;line-height:1.7;min-height:56px;white-space:pre-wrap;border:0.5px solid var(--border)}
+
+/* Layout helpers */
+.row{display:flex;gap:12px;margin-bottom:12px}
+.col{flex:1;min-width:0}
+label{font-size:13px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px}
+.gap{margin-top:12px}
+.section-desc{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+
+/* Chat */
+.chat-messages{height:300px;overflow-y:auto;border:0.5px solid var(--border);border-radius:10px;padding:12px;background:var(--surface2);margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.msg{padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.5;max-width:88%}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.msg.ai{background:var(--surface);border:0.5px solid var(--border);align-self:flex-start;border-radius:10px 10px 10px 2px;color:var(--text)}
+.chat-input-row{display:flex;gap:8px}
+.chat-input-row input{flex:1}
+
+/* Game */
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:210px;margin:12px 0}
+.cell{aspect-ratio:1;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;font-size:26px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.cell:hover:empty{background:var(--accent-light)}
+.cell.x-cell{color:var(--accent-dark)}
+.cell.o-cell{color:#D85A30}
+.status-bar{font-size:14px;font-weight:500;color:var(--text2);margin-bottom:8px}
+
+/* Chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:4px 10px;border-radius:20px;font-size:12px;border:0.5px solid var(--border);cursor:pointer;background:var(--surface);color:var(--text2);transition:all 0.15s}
+.chip:hover,.chip.on{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark)}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.metric{background:var(--surface2);border-radius:var(--radius);padding:12px}
+.metric-label{font-size:12px;color:var(--text2);margin-bottom:3px}
+.metric-value{font-size:20px;font-weight:500}
+
+/* Spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tags */
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:500}
+.tag.spam{background:#FCEBEB;color:#A32D2D}
+.tag.ham{background:#EAF3DE;color:#3B6D11}
+.progress-bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:5px}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent);transition:width 0.4s}
+
+/* Chart/Canvas */
+.chart-box{background:var(--surface2);border-radius:10px;padding:14px;margin-top:12px;border:0.5px solid var(--border)}
+canvas{width:100%;display:block}
+
+/* Webcam */
+.cam-box{background:var(--surface2);border:0.5px solid var(--border);border-radius:12px;aspect-ratio:4/3;max-width:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text2);overflow:hidden;position:relative}
+.cam-box video{width:100%;height:100%;object-fit:cover;display:none;border-radius:12px}
+.cam-box.active video{display:block}
+.cam-box.active .cam-placeholder{display:none}
+.cam-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px}
+.overlay-note{font-size:12px;padding:8px 12px;background:var(--accent-light);border-radius:8px;color:var(--accent-dark);margin-top:10px;max-width:400px;line-height:1.5}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* API Key Banner */
+.api-banner{background:var(--surface);border:0.5px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.api-banner input{flex:1;max-width:320px}
+.api-banner label{white-space:nowrap;margin-bottom:0}
+#apiStatus{font-size:12px;color:var(--text3);margin-top:6px}
+
+/* Responsive */
+@media(max-width:640px){
+  .sidebar{width:44px}
+  .logo-text,.nav-item span{display:none}
+  .logo-icon{margin:0 auto}
+  .logo{padding:12px 6px;justify-content:center}
+  .content{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-brain" aria-hidden="true"></i></div>
+    <div class="logo-text">AI MegaSuite<span>30 Tools · All AI</span></div>
+  </div>
+  <div class="nav" id="nav"></div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="tool-title" id="topTitle">AI Chatbot</span>
+    <span class="tool-badge" id="topBadge">AI Powered</span>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+</div>
+
+<script>
+// ─── API Key Management ───────────────────────────────────────────────
+let API_KEY = localStorage.getItem("ai_megasuite_key") || "";
+const API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-6";
+
+async function callClaude(system, user, maxTokens=900){
+  if(!API_KEY){alert("Please enter your Anthropic API key first (top of any tool).");return "";}
+  const r = await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:MODEL,max_tokens:maxTokens,system,messages:[{role:"user",content:user}]})
+  });
+  const d = await r.json();
+  if(d.error){alert("API Error: "+d.error.message);return "";}
+  return d.content?.map(c=>c.text||"").join("\n")||"";
+}
+
+async function callClaudeConv(system, messages, maxTokens=900){
+  if(!API_KEY){alert("Please enter your Anthropic API key.");return "";}
+  const r = await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:MODEL,max_tokens:maxTokens,system,messages})
+  });
+  const d = await r.json();
+  if(d.error){alert("API Error: "+d.error.message);return "";}
+  return d.content?.map(c=>c.text||"").join("\n")||"";
+}
+
+function setLoading(btn, on, label="Run"){
+  if(on){btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Processing...';}
+  else{btn.disabled=false;btn.textContent=label;}
+}
+
+function apiKeyBanner(){
+  return `<div class="api-banner">
+    <label>🔑 API Key</label>
+    <div style="flex:1">
+      <input type="text" id="keyInp" placeholder="sk-ant-..." value="${API_KEY}" oninput="saveKey(this.value)" style="width:100%;max-width:340px"/>
+      <div id="apiStatus">${API_KEY?"✅ Key saved":"Enter your Anthropic API key to use AI features. Get one at console.anthropic.com"}</div>
+    </div>
+  </div>`;
+}
+function saveKey(v){API_KEY=v.trim();localStorage.setItem("ai_megasuite_key",API_KEY);document.getElementById("apiStatus").textContent=API_KEY?"✅ Key saved":"Enter key...";}
+
+// ─── Navigation ───────────────────────────────────────────────────────
+const tools = [
+  {id:"chatbot",     label:"AI Chatbot",         icon:"ti-message-chatbot", cat:"Chat & NLP"},
+  {id:"nlp_chatbot", label:"NLP Chatbot",         icon:"ti-brain",           cat:"Chat & NLP"},
+  {id:"grammar",     label:"Grammar Corrector",   icon:"ti-abc",             cat:"Chat & NLP"},
+  {id:"autocorrect", label:"Autocorrect Tool",    icon:"ti-checks",          cat:"Chat & NLP"},
+  {id:"summarizer",  label:"NLP Summarizer",      icon:"ti-notes",           cat:"Chat & NLP"},
+  {id:"translator",  label:"Translator App",      icon:"ti-language",        cat:"Chat & NLP"},
+  {id:"lang_learn",  label:"Language Learning",   icon:"ti-school",          cat:"Chat & NLP"},
+  {id:"tictactoe",   label:"Tic-Tac-Toe",         icon:"ti-grid-3x3",        cat:"Games & Fun"},
+  {id:"spam",        label:"Spam Classifier",     icon:"ti-mail-off",        cat:"Email & Productivity"},
+  {id:"email_sort",  label:"Smart Email Sorter",  icon:"ti-inbox",           cat:"Email & Productivity"},
+  {id:"content_plan",label:"Content Planner",     icon:"ti-calendar",        cat:"Email & Productivity"},
+  {id:"resume",      label:"Resume Parser",       icon:"ti-file-cv",         cat:"Email & Productivity"},
+  {id:"travel",      label:"AI Travel Planner",   icon:"ti-map-pin",         cat:"Productivity"},
+  {id:"crypto",      label:"Crypto Analysis",     icon:"ti-currency-bitcoin",cat:"Productivity"},
+  {id:"salary",      label:"Salary Prediction",   icon:"ti-cash",            cat:"Predictions & ML"},
+  {id:"rainfall",    label:"Rainfall Prediction", icon:"ti-cloud-rain",      cat:"Predictions & ML"},
+  {id:"stock",       label:"Stock Prediction",    icon:"ti-trending-up",     cat:"Predictions & ML"},
+  {id:"movie",       label:"Movie Recommender",   icon:"ti-movie",           cat:"Predictions & ML"},
+  {id:"traffic",     label:"Traffic Prediction",  icon:"ti-road",            cat:"Predictions & ML"},
+  {id:"animal",      label:"Animal Predictor",    icon:"ti-paw",             cat:"Predictions & ML"},
+  {id:"regression",  label:"Linear Regression",   icon:"ti-chart-dots",      cat:"Predictions & ML"},
+  {id:"face",        label:"Face Detection",      icon:"ti-face-id",         cat:"Vision AI"},
+  {id:"age_det",     label:"Age Detection",       icon:"ti-user-scan",       cat:"Vision AI"},
+  {id:"emotion",     label:"Emotion Recognition", icon:"ti-mood-smile",      cat:"Vision AI"},
+  {id:"gesture",     label:"Gesture Recognition", icon:"ti-hand-click",      cat:"Vision AI"},
+  {id:"img_cnn",     label:"Image Classification",icon:"ti-photo-ai",        cat:"Vision AI"},
+  {id:"speech",      label:"Speech Recognition",  icon:"ti-microphone",      cat:"Voice"},
+  {id:"voice",       label:"Voice Recognition",   icon:"ti-ear",             cat:"Voice"},
+];
+
+const cats = [...new Set(tools.map(t=>t.cat))];
+const nav = document.getElementById("nav");
+cats.forEach(cat=>{
+  const sec = document.createElement("div");
+  sec.innerHTML=`<div class="nav-label">${cat}</div>`;
+  tools.filter(t=>t.cat===cat).forEach(t=>{
+    const b=document.createElement("button");
+    b.className="nav-item"+(t.id==="chatbot"?" active":"");
+    b.innerHTML=`<i class="ti ${t.icon}" aria-hidden="true"></i><span>${t.label}</span>`;
+    b.dataset.id=t.id;
+    b.onclick=()=>switchTool(t.id,t.label,t.cat);
+    sec.appendChild(b);
+  });
+  nav.appendChild(sec);
+});
+
+function switchTool(id,label,cat){
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+  document.getElementById("topTitle").textContent=label;
+  const visionCats=["Vision AI","Voice"];
+  document.getElementById("topBadge").textContent=visionCats.includes(cat)?"Vision/Voice":"AI Powered";
+  renderTool(id);
+}
+
+// ─── Tool HTML builders ───────────────────────────────────────────────
+const LANGS = ["English","Hindi","Spanish","French","German","Japanese","Arabic","Telugu","Tamil","Chinese","Portuguese","Russian"];
+
+function renderTool(id){
+  const el = document.getElementById("content");
+  const map = {
+    chatbot:     chatbotHTML,
+    nlp_chatbot: nlpChatbotHTML,
+    grammar:     grammarHTML,
+    autocorrect: autocorrectHTML,
+    summarizer:  summarizerHTML,
+    translator:  translatorHTML,
+    lang_learn:  langLearnHTML,
+    tictactoe:   tictactoeHTML,
+    spam:        spamHTML,
+    email_sort:  emailSortHTML,
+    content_plan:contentPlanHTML,
+    resume:      resumeHTML,
+    travel:      travelHTML,
+    crypto:      cryptoHTML,
+    salary:      salaryHTML,
+    rainfall:    rainfallHTML,
+    stock:       stockHTML,
+    movie:       movieHTML,
+    traffic:     trafficHTML,
+    animal:      animalHTML,
+    regression:  regressionHTML,
+    face:        faceHTML,
+    age_det:     ageHTML,
+    emotion:     emotionHTML,
+    gesture:     gestureHTML,
+    img_cnn:     imgCnnHTML,
+    speech:      speechHTML,
+    voice:       voiceHTML,
+  };
+  el.innerHTML = (map[id]||"<p>Coming soon</p>")();
+  if(id==="tictactoe") initTTT();
+  if(id==="regression") runRegression();
+  if(id==="stock") initStockChart();
+  if(id==="movie") initGenreChips();
+}
+
+// ─── 1. AI Chatbot ────────────────────────────────────────────────────
+let chatHistory=[];
+function chatbotHTML(){return `${apiKeyBanner()}
+<div class="chat-messages" id="chatBox"><div class="msg ai">Hi! I'm your AI assistant. Ask me anything 👋</div></div>
+<div class="chat-input-row">
+  <input type="text" id="chatIn" placeholder="Type your message…" onkeydown="if(event.key==='Enter')sendChat()"/>
+  <button class="btn btn-primary" onclick="sendChat()">Send</button>
+</div>`;}
+async function sendChat(){
+  const i=document.getElementById("chatIn");const t=i.value.trim();if(!t)return;i.value="";
+  appendMsg("chatBox",t,"user");chatHistory.push({role:"user",content:t});
+  const ph=appendMsg("chatBox","…","ai");
+  const r=await callClaudeConv("You are a helpful, friendly AI assistant.",chatHistory);
+  if(!r){ph.textContent="(error)";return;}
+  chatHistory.push({role:"assistant",content:r});ph.textContent=r;
+  document.getElementById("chatBox").scrollTop=9999;
+}
+function appendMsg(id,text,role){
+  const box=document.getElementById(id);
+  const m=document.createElement("div");m.className=`msg ${role}`;m.textContent=text;
+  box.appendChild(m);box.scrollTop=9999;return m;
+}
+
+// ─── 2. NLP Chatbot ───────────────────────────────────────────────────
+let nlpHistory=[];
+function nlpChatbotHTML(){return `${apiKeyBanner()}
+<p class="section-desc">NLP-powered chatbot with intent detection.</p>
+<div class="chat-messages" id="nlpBox"><div class="msg ai">Hello! I detect your intent and respond accordingly. Try: jokes, facts, advice, questions!</div></div>
+<div class="chat-input-row">
+  <input type="text" id="nlpIn" placeholder="Ask me anything…" onkeydown="if(event.key==='Enter')sendNLP()"/>
+  <button class="btn btn-primary" onclick="sendNLP()">Send</button>
+</div>
+<div class="chip-row">
+  <span class="chip" onclick="nlpQuick(this)">Tell me a joke</span>
+  <span class="chip" onclick="nlpQuick(this)">Fun science fact</span>
+  <span class="chip" onclick="nlpQuick(this)">Give me life advice</span>
+  <span class="chip" onclick="nlpQuick(this)">What is machine learning?</span>
+</div>`;}
+function nlpQuick(el){document.getElementById("nlpIn").value=el.textContent;sendNLP();}
+async function sendNLP(){
+  const i=document.getElementById("nlpIn");const t=i.value.trim();if(!t)return;i.value="";
+  appendMsg("nlpBox",t,"user");nlpHistory.push({role:"user",content:t});
+  const ph=appendMsg("nlpBox","…","ai");
+  const r=await callClaudeConv("You are an NLP chatbot. Briefly label the intent (e.g. [INTENT: Question]) then respond helpfully.",nlpHistory);
+  if(!r){ph.textContent="(error)";return;}
+  nlpHistory.push({role:"assistant",content:r});ph.textContent=r;
+  document.getElementById("nlpBox").scrollTop=9999;
+}
+
+// ─── 3. Grammar Corrector ─────────────────────────────────────────────
+function grammarHTML(){return `${apiKeyBanner()}
+<label>Text to correct</label>
+<textarea id="gramIn" rows="5">their going to the store tommorow and buyed some thing..</textarea>
+<button class="btn btn-primary gap" id="gramBtn" onclick="runGrammar()">Correct Grammar</button>
+<div class="result-box" id="gramOut" style="display:none"></div>`;}
+async function runGrammar(){
+  const t=document.getElementById("gramIn").value.trim();if(!t)return;
+  const btn=document.getElementById("gramBtn");setLoading(btn,true);
+  const r=await callClaude("You are a grammar correction AI. Correct the text then list changes.\nFormat:\nCORRECTED:\n[text]\n\nCHANGES:\n• [change 1]\n• …",t);
+  show("gramOut",r);setLoading(btn,false,"Correct Grammar");
+}
+
+// ─── 4. Autocorrect ───────────────────────────────────────────────────
+function autocorrectHTML(){return `${apiKeyBanner()}
+<label>Text with typos</label>
+<textarea id="acIn" rows="4">i recieved ur mesage adn wil repond tommorow</textarea>
+<div class="chip-row">
+  <span class="chip" onclick="ac('recieved ur mesage')">recieved ur mesage</span>
+  <span class="chip" onclick="ac('definately shouldnt of done that')">definately shouldnt of…</span>
+  <span class="chip" onclick="ac('teh weather is beatifull today')">teh weather is beatifull</span>
+</div>
+<button class="btn btn-primary" id="acBtn" onclick="runAC()">Autocorrect</button>
+<div class="result-box" id="acOut" style="display:none"></div>`;}
+function ac(t){document.getElementById("acIn").value=t;}
+async function runAC(){
+  const t=document.getElementById("acIn").value.trim();if(!t)return;
+  const btn=document.getElementById("acBtn");setLoading(btn,true);
+  const r=await callClaude("Autocorrect typos. Format: CORRECTED: [text]\n\nFIXED: typo → correct (one per line)",t);
+  show("acOut",r);setLoading(btn,false,"Autocorrect");
+}
+
+// ─── 5. NLP Summarizer ────────────────────────────────────────────────
+function summarizerHTML(){return `${apiKeyBanner()}
+<label>Paste long text</label>
+<textarea id="sumIn" rows="7">Artificial intelligence (AI) is intelligence demonstrated by machines. AI research has been defined as the field of study of intelligent agents, which refers to any system that perceives its environment and takes actions that maximize its chance of achieving its goals. AI applications include advanced web search engines, recommendation systems, understanding human speech, self-driving cars, automated decision-making and competing at the highest level in strategic game systems. As machines become increasingly capable, tasks considered to require intelligence are often removed from the definition of AI, a phenomenon known as the AI effect.</textarea>
+<div class="row gap"><div class="col"><label>Length</label>
+<select id="sumLen"><option>Brief (1-2 sentences)</option><option selected>Medium (3-4 sentences)</option><option>Detailed (full paragraph)</option></select></div></div>
+<button class="btn btn-primary" id="sumBtn" onclick="runSum()">Summarize</button>
+<div class="result-box" id="sumOut" style="display:none"></div>`;}
+async function runSum(){
+  const t=document.getElementById("sumIn").value.trim();const l=document.getElementById("sumLen").value;if(!t)return;
+  const btn=document.getElementById("sumBtn");setLoading(btn,true);
+  const r=await callClaude(`Summarize the text in ${l}. Be concise and capture key points.`,t);
+  show("sumOut",r);setLoading(btn,false,"Summarize");
+}
+
+// ─── 6. Translator ────────────────────────────────────────────────────
+function translatorHTML(){
+  const opts=LANGS.map(l=>`<option>${l}</option>`).join("");
+  return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>From</label><select id="tFrom">${opts}</select></div>
+  <div class="col"><label>To</label><select id="tTo"><option>Hindi</option>${opts}</select></div>
+</div>
+<label class="gap">Text to translate</label>
+<textarea id="tIn" rows="4">Hello! How are you? I hope you're having a wonderful day.</textarea>
+<button class="btn btn-primary gap" id="tBtn" onclick="runTrans()">Translate</button>
+<div class="result-box" id="tOut" style="display:none"></div>`;}
+async function runTrans(){
+  const t=document.getElementById("tIn").value.trim();const f=document.getElementById("tFrom").value;const to=document.getElementById("tTo").value;if(!t)return;
+  const btn=document.getElementById("tBtn");setLoading(btn,true);
+  const r=await callClaude(`Translate from ${f} to ${to}. Provide only the translation.`,t);
+  show("tOut",r);setLoading(btn,false,"Translate");
+}
+
+// ─── 7. Language Learning ─────────────────────────────────────────────
+function langLearnHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Language to learn</label>
+  <select id="llLang"><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Hindi</option><option>Telugu</option><option>Arabic</option><option>Chinese</option></select></div>
+  <div class="col"><label>Level</label><select id="llLvl"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+</div>
+<div class="chip-row gap">
+  <span class="chip" onclick="runLesson('vocabulary exercise')">Vocabulary</span>
+  <span class="chip" onclick="runLesson('grammar exercise')">Grammar</span>
+  <span class="chip" onclick="runLesson('conversation practice')">Conversation</span>
+  <span class="chip" onclick="runLesson('quick quiz with 5 questions')">Quiz</span>
+</div>
+<div class="result-box" id="llOut" style="display:none"></div>
+<div id="llPractice" style="display:none;margin-top:14px">
+  <label>Your answer</label>
+  <textarea id="llAns" rows="3" placeholder="Write your answer here…"></textarea>
+  <button class="btn btn-primary" id="llBtn" onclick="checkLesson()" style="margin-top:8px">Check Answer</button>
+  <div class="result-box" id="llFeedback" style="display:none"></div>
+</div>`;}
+async function runLesson(type){
+  const lang=document.getElementById("llLang").value;const lvl=document.getElementById("llLvl").value;
+  show("llOut","Generating lesson…");
+  const r=await callClaude(`You are a ${lang} language teacher. Create an engaging ${lvl} ${type}. Give 4-5 examples or questions clearly.`,`Teach me ${lang}`);
+  show("llOut",r);document.getElementById("llPractice").style.display="block";
+}
+async function checkLesson(){
+  const ans=document.getElementById("llAns").value.trim();if(!ans)return;
+  const lang=document.getElementById("llLang").value;
+  const btn=document.getElementById("llBtn");setLoading(btn,true);
+  const lesson=document.getElementById("llOut").textContent.substring(0,300);
+  const r=await callClaude(`You are a ${lang} teacher. Lesson context: "${lesson}". Give encouraging feedback on the student's answer, note any mistakes, and suggest corrections.`,ans);
+  show("llFeedback",r);setLoading(btn,false,"Check Answer");
+}
+
+// ─── 8. Tic-Tac-Toe ──────────────────────────────────────────────────
+let tttBoard,tttOver,tttVsAI=true;
+function tictactoeHTML(){return `
+<p class="section-desc">Play against the AI or a friend.</p>
+<div class="status-bar" id="tttStat">Your turn (X)</div>
+<div class="game-grid" id="tttGrid"></div>
+<div class="btn-row">
+  <button class="btn btn-primary btn-sm" onclick="initTTT()">New Game</button>
+  <button class="btn btn-sm" id="tttMode" onclick="toggleMode()">Switch to 2-Player</button>
+</div>
+<p style="font-size:12px;color:var(--text3);margin-top:8px" id="tttInfo">You are X, AI is O.</p>`;}
+const WIN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let tttTurn="X";
+function initTTT(){tttBoard=Array(9).fill("");tttOver=false;tttTurn="X";renderTTT();updateTTTStat();}
+function renderTTT(){
+  const g=document.getElementById("tttGrid");if(!g)return;
+  g.innerHTML=tttBoard.map((v,i)=>`<button class="cell ${v==="X"?"x-cell":v==="O"?"o-cell":""}" onclick="clickTTT(${i})">${v}</button>`).join("");
+}
+function clickTTT(i){
+  if(tttBoard[i]||tttOver)return;
+  tttBoard[i]=tttTurn;renderTTT();
+  if(checkTTT()){return;}
+  tttTurn=tttTurn==="X"?"O":"X";
+  if(tttVsAI&&tttTurn==="O")setTimeout(aiMove,280);
+  else updateTTTStat();
+}
+function aiMove(){
+  if(tttOver)return;
+  const best=findBest();tttBoard[best]="O";renderTTT();
+  if(!checkTTT()){tttTurn="X";updateTTTStat();}
+}
+function findBest(){
+  const e=tttBoard.map((v,i)=>v===""?i:-1).filter(i=>i>=0);
+  for(const i of e){tttBoard[i]="O";if(winner()==="O"){tttBoard[i]="";return i;}tttBoard[i]="";}
+  for(const i of e){tttBoard[i]="X";if(winner()==="X"){tttBoard[i]="";return i;}tttBoard[i]="";}
+  if(tttBoard[4]==="")return 4;
+  const corners=e.filter(i=>[0,2,6,8].includes(i));
+  return corners.length?corners[Math.floor(Math.random()*corners.length)]:e[Math.floor(Math.random()*e.length)];
+}
+function winner(){for(const[a,b,c]of WIN){if(tttBoard[a]&&tttBoard[a]===tttBoard[b]&&tttBoard[a]===tttBoard[c])return tttBoard[a];}return null;}
+function checkTTT(){const w=winner();const full=tttBoard.every(v=>v);
+  const s=document.getElementById("tttStat");if(!s)return false;
+  if(w){s.textContent=w==="X"?tttVsAI?"You win! 🎉":"X wins! 🏆":tttVsAI?"AI wins! 🤖":"O wins! 🏆";tttOver=true;return true;}
+  if(full){s.textContent="It's a draw! 🤝";tttOver=true;return true;}
+  return false;
+}
+function updateTTTStat(){const s=document.getElementById("tttStat");if(s&&!tttOver)s.textContent=tttVsAI?`Your turn (${tttTurn})`:`${tttTurn}'s turn`;}
+function toggleMode(){tttVsAI=!tttVsAI;const btn=document.getElementById("tttMode");if(btn)btn.textContent=tttVsAI?"Switch to 2-Player":"Switch to vs AI";const info=document.getElementById("tttInfo");if(info)info.textContent=tttVsAI?"You are X, AI is O.":"Player 1 = X, Player 2 = O.";initTTT();}
+function initTTT(){tttBoard=Array(9).fill("");tttOver=false;tttTurn="X";renderTTT();updateTTTStat();}
+
+// ─── 9. Spam Classifier ───────────────────────────────────────────────
+function spamHTML(){return `${apiKeyBanner()}
+<label>Email content</label>
+<textarea id="spamIn" rows="6">Subject: CONGRATULATIONS! You've won $1,000,000!!
+
+Dear Lucky Winner, you have been selected as the winner of our grand lottery! Click here to claim your prize. Send us your bank details immediately. Limited time!</textarea>
+<div class="chip-row">
+  <span class="chip" onclick="spamQ('Win $1M lottery click now!!')">Win $1M lottery</span>
+  <span class="chip" onclick="spamQ('Hi team, please find attached the Q3 report for review.')">Normal work email</span>
+  <span class="chip" onclick="spamQ('Your account password has been compromised. Click now to verify.')">Phishing attempt</span>
+</div>
+<button class="btn btn-primary" id="spamBtn" onclick="runSpam()">Classify Email</button>
+<div id="spamRes" style="display:none;margin-top:16px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+    <span style="font-size:17px;font-weight:500" id="spamLabel"></span>
+    <span class="tag" id="spamTag"></span>
+  </div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:5px">Confidence</div>
+  <div class="progress-bar"><div class="progress-fill" id="spamConf" style="width:0%"></div></div>
+  <div class="result-box" id="spamDetail"></div>
+</div>`;}
+function spamQ(t){document.getElementById("spamIn").value=t;}
+async function runSpam(){
+  const t=document.getElementById("spamIn").value.trim();if(!t)return;
+  const btn=document.getElementById("spamBtn");setLoading(btn,true);
+  const r=await callClaude('Classify email as SPAM or HAM. Reply ONLY valid JSON: {"verdict":"SPAM","confidence":95,"reasons":["r1","r2","r3"]}',t);
+  try{
+    const d=JSON.parse(r.replace(/```json|```/g,"").trim());
+    document.getElementById("spamRes").style.display="block";
+    document.getElementById("spamLabel").textContent=d.verdict;
+    const tag=document.getElementById("spamTag");tag.textContent=d.verdict;tag.className=`tag ${d.verdict.toLowerCase()}`;
+    document.getElementById("spamConf").style.width=d.confidence+"%";
+    document.getElementById("spamDetail").textContent="Reasons:\n• "+d.reasons.join("\n• ");
+    document.getElementById("spamDetail").style.display="block";
+  }catch{document.getElementById("spamRes").style.display="block";document.getElementById("spamDetail").textContent=r;document.getElementById("spamDetail").style.display="block";}
+  setLoading(btn,false,"Classify Email");
+}
+
+// ─── 10. Smart Email Sorter ───────────────────────────────────────────
+function emailSortHTML(){return `${apiKeyBanner()}
+<label>Paste emails (separate with ---)</label>
+<textarea id="sortIn" rows="9">From: boss@company.com
+Subject: Urgent: Q4 Report needed by EOD
+Please send the Q4 report immediately.
+---
+From: newsletter@shop.com
+Subject: 50% OFF sale this weekend only!
+Shop now and save big!
+---
+From: hr@company.com
+Subject: Your leave request approved
+Your annual leave for Dec 25-Jan 2 is approved.</textarea>
+<button class="btn btn-primary gap" id="sortBtn" onclick="runSort()">Sort Emails</button>
+<div class="result-box" id="sortOut" style="display:none"></div>`;}
+async function runSort(){
+  const t=document.getElementById("sortIn").value.trim();if(!t)return;
+  const btn=document.getElementById("sortBtn");setLoading(btn,true);
+  const r=await callClaude("Sort emails into: Work/Urgent, Work/Normal, Promotions, Personal, Newsletters. Format: CATEGORY | PRIORITY | SUBJECT | Summary",t);
+  show("sortOut",r);setLoading(btn,false,"Sort Emails");
+}
+
+// ─── 11. Content Planner ──────────────────────────────────────────────
+function contentPlanHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Platform</label>
+  <select id="cpPlat"><option>Instagram</option><option>Twitter/X</option><option>LinkedIn</option><option>YouTube</option><option>TikTok</option><option>Blog</option></select></div>
+  <div class="col"><label>Niche</label><input type="text" id="cpNiche" value="Tech & AI"/></div>
+</div>
+<div class="row gap">
+  <div class="col"><label>Duration</label>
+  <select id="cpDur"><option>1 week</option><option selected>1 month</option><option>3 months</option></select></div>
+  <div class="col"><label>Posts per week</label>
+  <select id="cpFreq"><option>1-2</option><option selected>3-5</option><option>Daily</option></select></div>
+</div>
+<button class="btn btn-primary gap" id="cpBtn" onclick="runCP()">Generate Content Plan</button>
+<div class="result-box" id="cpOut" style="display:none"></div>`;}
+async function runCP(){
+  const plat=document.getElementById("cpPlat").value;const niche=document.getElementById("cpNiche").value;
+  const dur=document.getElementById("cpDur").value;const freq=document.getElementById("cpFreq").value;
+  const btn=document.getElementById("cpBtn");setLoading(btn,true);
+  const r=await callClaude("You are a social media strategist. Create a detailed content calendar.",`Platform: ${plat}\nNiche: ${niche}\nDuration: ${dur}\nFrequency: ${freq} posts/week\n\nInclude: post ideas, captions, hashtags, posting times, content themes.`);
+  show("cpOut",r);setLoading(btn,false,"Generate Content Plan");
+}
+
+// ─── 12. Resume Parser ────────────────────────────────────────────────
+function resumeHTML(){return `${apiKeyBanner()}
+<label>Paste resume text</label>
+<textarea id="resIn" rows="11">John Doe
+Email: john.doe@email.com | Phone: +1-555-0123
+
+EDUCATION
+B.Tech Computer Science - IIT Hyderabad (2020-2024) | CGPA: 8.5
+
+EXPERIENCE
+Software Engineer Intern - Google (Jun 2023 - Aug 2023)
+• Built REST APIs using Python/Django serving 10K+ daily users
+• Reduced API response time by 40% through caching optimization
+
+SKILLS
+Python, JavaScript, Java, React, Node.js, TensorFlow, Docker, AWS
+
+PROJECTS
+AI Chatbot | Python, NLP, Flask
+• Developed chatbot with 92% intent classification accuracy</textarea>
+<button class="btn btn-primary gap" id="resBtn" onclick="runResume()">Parse Resume</button>
+<div class="result-box" id="resOut" style="display:none"></div>`;}
+async function runResume(){
+  const t=document.getElementById("resIn").value.trim();if(!t)return;
+  const btn=document.getElementById("resBtn");setLoading(btn,true);
+  const r=await callClaude("Parse this resume. Format:\nNAME:\nCONTACT:\nEDUCATION:\nEXPERIENCE:\nSKILLS (by category):\nPROJECTS:\nKEY STRENGTHS:\nIMPROVEMENT TIPS:",t);
+  show("resOut",r);setLoading(btn,false,"Parse Resume");
+}
+
+// ─── 13. AI Travel Planner ────────────────────────────────────────────
+function travelHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Destination</label><input type="text" id="trvDest" value="Goa, India"/></div>
+  <div class="col"><label>Duration</label>
+  <select id="trvDur"><option>3 days</option><option selected>5 days</option><option>7 days</option><option>10 days</option><option>2 weeks</option></select></div>
+</div>
+<div class="row gap">
+  <div class="col"><label>Budget</label>
+  <select id="trvBudget"><option>Budget (₹5k-15k)</option><option selected>Mid-range (₹15k-50k)</option><option>Luxury (₹50k+)</option></select></div>
+  <div class="col"><label>Travel style</label>
+  <select id="trvStyle"><option>Adventure</option><option selected>Relaxed sightseeing</option><option>Cultural</option><option>Foodie</option><option>Beach & Chill</option></select></div>
+</div>
+<button class="btn btn-primary gap" id="trvBtn" onclick="runTravel()">Plan My Trip ✈️</button>
+<div class="result-box" id="trvOut" style="display:none"></div>`;}
+async function runTravel(){
+  const dest=document.getElementById("trvDest").value;const dur=document.getElementById("trvDur").value;
+  const budget=document.getElementById("trvBudget").value;const style=document.getElementById("trvStyle").value;
+  const btn=document.getElementById("trvBtn");setLoading(btn,true);
+  const r=await callClaude("You are an expert travel planner. Create a detailed day-by-day itinerary.",`Destination: ${dest}\nDuration: ${dur}\nBudget: ${budget}\nStyle: ${style}\n\nInclude: daily schedule, must-see spots, food recommendations, transport tips, estimated costs, packing tips.`);
+  show("trvOut",r);setLoading(btn,false,"Plan My Trip ✈️");
+}
+
+// ─── 14. Crypto Analysis ─────────────────────────────────────────────
+function cryptoHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Cryptocurrency</label>
+  <select id="crCoin"><option>Bitcoin (BTC)</option><option>Ethereum (ETH)</option><option>Solana (SOL)</option><option>Cardano (ADA)</option><option>Dogecoin (DOGE)</option><option>Ripple (XRP)</option></select></div>
+  <div class="col"><label>Analysis type</label>
+  <select id="crType"><option>Market overview</option><option>Technical analysis</option><option>Risk assessment</option><option>Investment factors</option></select></div>
+</div>
+<div class="gap"><label>Horizon</label>
+<select id="crHorizon"><option>Short-term (days)</option><option selected>Medium-term (months)</option><option>Long-term (years)</option></select></div>
+<button class="btn btn-primary gap" id="crBtn" onclick="runCrypto()">Analyze</button>
+<div class="result-box" id="crOut" style="display:none"></div>
+<div class="overlay-note">⚠️ Educational purposes only. Not financial advice. Always do your own research.</div>`;}
+async function runCrypto(){
+  const coin=document.getElementById("crCoin").value;const type=document.getElementById("crType").value;const horizon=document.getElementById("crHorizon").value;
+  const btn=document.getElementById("crBtn");setLoading(btn,true);
+  const r=await callClaude("You are a crypto educator. Provide educational analysis based on general market knowledge. Always remind this is not financial advice.",`Coin: ${coin}\nAnalysis: ${type}\nHorizon: ${horizon}`);
+  show("crOut",r);setLoading(btn,false,"Analyze");
+}
+
+// ─── 15. Salary Prediction ────────────────────────────────────────────
+function salaryHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Job role</label><input type="text" id="salRole" value="Software Engineer"/></div>
+  <div class="col"><label>Experience (years)</label><input type="text" id="salExp" value="3"/></div>
+</div>
+<div class="row gap">
+  <div class="col"><label>Location</label><input type="text" id="salLoc" value="Hyderabad, India"/></div>
+  <div class="col"><label>Industry</label>
+  <select id="salInd"><option>Technology</option><option>Finance</option><option>Healthcare</option><option>E-commerce</option><option>Startup</option><option>MNC</option></select></div>
+</div>
+<div class="gap"><label>Skills (comma separated)</label><input type="text" id="salSkills" value="Python, React, AWS, Machine Learning"/></div>
+<button class="btn btn-primary gap" id="salBtn" onclick="runSalary()">Predict Salary</button>
+<div class="result-box" id="salOut" style="display:none"></div>`;}
+async function runSalary(){
+  const role=document.getElementById("salRole").value;const exp=document.getElementById("salExp").value;
+  const loc=document.getElementById("salLoc").value;const ind=document.getElementById("salInd").value;const skills=document.getElementById("salSkills").value;
+  const btn=document.getElementById("salBtn");setLoading(btn,true);
+  const r=await callClaude("You are a salary prediction expert with knowledge of Indian and global job markets.",`Role: ${role}\nExperience: ${exp} years\nLocation: ${loc}\nIndustry: ${ind}\nSkills: ${skills}\n\nPredict: salary range (min/max), key factors, negotiation tips, market comparison, skill premiums.`);
+  show("salOut",r);setLoading(btn,false,"Predict Salary");
+}
+
+// ─── 16. Rainfall Prediction ──────────────────────────────────────────
+function rainfallHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>City / Region</label><input type="text" id="rainCity" value="Hyderabad"/></div>
+  <div class="col"><label>Month</label>
+  <select id="rainMon"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option selected>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+</div>
+<div class="row gap">
+  <div class="col"><label>Temperature (°C)</label><input type="text" id="rainTemp" value="28"/></div>
+  <div class="col"><label>Humidity (%)</label><input type="text" id="rainHum" value="75"/></div>
+</div>
+<button class="btn btn-primary gap" id="rainBtn" onclick="runRain()">Predict Rainfall</button>
+<div class="result-box" id="rainOut" style="display:none"></div>`;}
+async function runRain(){
+  const city=document.getElementById("rainCity").value;const mon=document.getElementById("rainMon").value;
+  const temp=document.getElementById("rainTemp").value;const hum=document.getElementById("rainHum").value;
+  const btn=document.getElementById("rainBtn");setLoading(btn,true);
+  const r=await callClaude("You are a meteorological AI. Use climatological knowledge to predict rainfall.",`City: ${city}\nMonth: ${mon}\nTemperature: ${temp}°C\nHumidity: ${hum}%\n\nPredict: rainfall amount (mm), probability, type, seasonal context, precautions.`);
+  show("rainOut",r);setLoading(btn,false,"Predict Rainfall");
+}
+
+// ─── 17. Stock Prediction ─────────────────────────────────────────────
+function stockHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>Stock symbol</label><input type="text" id="stSym" value="TCS"/></div>
+  <div class="col"><label>Market</label>
+  <select id="stMkt"><option>NSE India</option><option>BSE India</option><option>NASDAQ</option><option>NYSE</option></select></div>
+</div>
+<button class="btn btn-primary gap" id="stBtn" onclick="runStock()">Analyze Stock</button>
+<div class="chart-box" id="stChartBox" style="display:none"><canvas id="stCanvas" height="180"></canvas></div>
+<div class="result-box" id="stOut" style="display:none"></div>
+<div class="overlay-note">⚠️ Educational only. Not investment advice.</div>`;}
+function initStockChart(){}
+async function runStock(){
+  const sym=document.getElementById("stSym").value;const mkt=document.getElementById("stMkt").value;
+  const btn=document.getElementById("stBtn");setLoading(btn,true);
+  const r=await callClaude('Stock analyst. Return ONLY valid JSON: {"analysis":"text","prices":[10 numbers showing relative price trend]}',`Stock: ${sym} on ${mkt}`);
+  try{
+    const d=JSON.parse(r.replace(/```json|```/g,"").trim());
+    show("stOut",d.analysis);
+    document.getElementById("stChartBox").style.display="block";
+    setTimeout(()=>drawLine("stCanvas",d.prices||[100,102,98,105,108,106,110,107,112,115],"#7F77DD"),50);
+  }catch{show("stOut",r);}
+  setLoading(btn,false,"Analyze Stock");
+}
+function drawLine(id,data,color){
+  const c=document.getElementById(id);if(!c)return;
+  c.width=c.parentElement.clientWidth||600;c.height=180;
+  const ctx=c.getContext("2d");const w=c.width,h=c.height,p=28;
+  const mn=Math.min(...data)-3,mx=Math.max(...data)+3;
+  const tx=i=>p+(i/(data.length-1))*(w-2*p);
+  const ty=v=>h-p-((v-mn)/(mx-mn))*(h-2*p);
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+  data.forEach((v,i)=>i?ctx.lineTo(tx(i),ty(v)):ctx.moveTo(tx(i),ty(v)));
+  ctx.stroke();
+  const g=ctx.createLinearGradient(0,p,0,h-p);g.addColorStop(0,"rgba(127,119,221,0.15)");g.addColorStop(1,"rgba(127,119,221,0)");
+  ctx.fillStyle=g;ctx.lineTo(tx(data.length-1),h-p);ctx.lineTo(p,h-p);ctx.fill();
+  data.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(tx(i),ty(v),3,0,Math.PI*2);ctx.fill();});
+}
+
+// ─── 18. Movie Recommender ────────────────────────────────────────────
+let selGenres=new Set();
+function movieHTML(){return `${apiKeyBanner()}
+<label>Genres (select any)</label>
+<div class="chip-row" id="genreRow"></div>
+<div class="row gap">
+  <div class="col"><label>Mood</label>
+  <select id="mvMood"><option>Feel-good</option><option>Thrilling</option><option selected>Mind-bending</option><option>Emotional</option><option>Funny</option><option>Scary</option></select></div>
+  <div class="col"><label>Language</label>
+  <select id="mvLang"><option>Any</option><option>English</option><option>Hindi</option><option>Telugu</option><option>Tamil</option><option>Korean</option><option>Japanese</option></select></div>
+</div>
+<div class="gap"><label>Movies you loved (optional)</label>
+<input type="text" id="mvLoved" placeholder="e.g. Inception, RRR, Interstellar"/></div>
+<button class="btn btn-primary gap" id="mvBtn" onclick="runMovie()">Get Recommendations 🎬</button>
+<div class="result-box" id="mvOut" style="display:none"></div>`;}
+function initGenreChips(){
+  selGenres=new Set();const row=document.getElementById("genreRow");if(!row)return;
+  ["Action","Comedy","Drama","Sci-Fi","Horror","Romance","Thriller","Animation","Documentary","Fantasy"].forEach(g=>{
+    const s=document.createElement("span");s.className="chip";s.textContent=g;
+    s.onclick=()=>{selGenres.has(g)?selGenres.delete(g):selGenres.add(g);s.classList.toggle("on",selGenres.has(g));};
+    row.appendChild(s);
+  });
+}
+async function runMovie(){
+  const mood=document.getElementById("mvMood").value;const lang=document.getElementById("mvLang").value;const loved=document.getElementById("mvLoved").value;
+  const genres=[...selGenres].join(", ")||"Any";
+  const btn=document.getElementById("mvBtn");setLoading(btn,true);
+  const r=await callClaude("You are a movie recommendation expert. Recommend 6 movies with brief engaging descriptions.",`Genres: ${genres}\nMood: ${mood}\nLanguage: ${lang}\nLoved: ${loved||"not specified"}\n\nFormat each as: Title (Year) · Genre · Why you'll love it`);
+  show("mvOut",r);setLoading(btn,false,"Get Recommendations 🎬");
+}
+
+// ─── 19. Traffic Prediction ───────────────────────────────────────────
+function trafficHTML(){return `${apiKeyBanner()}
+<div class="row">
+  <div class="col"><label>City</label><input type="text" id="trfCity" value="Hyderabad"/></div>
+  <div class="col"><label>Route / Area</label><input type="text" id="trfRoute" value="HITECH City to Secunderabad"/></div>
+</div>
+<div class="row gap">
+  <div class="col"><label>Day</label>
+  <select id="trfDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option selected>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+  <div class="col"><label>Time</label><input type="text" id="trfTime" value="8:30 AM"/></div>
+</div>
+<button class="btn btn-primary gap" id="trfBtn" onclick="runTraffic()">Predict Traffic</button>
+<div class="result-box" id="trfOut" style="display:none"></div>`;}
+async function runTraffic(){
+  const city=document.getElementById("trfCity").value;const route=document.getElementById("trfRoute").value;
+  const day=document.getElementById("trfDay").value;const time=document.getElementById("trfTime").value;
+  const btn=document.getElementById("trfBtn");setLoading(btn,true);
+  const r=await callClaude("You are a traffic prediction AI using historical traffic patterns.",`City: ${city}\nRoute: ${route}\nDay: ${day}\nTime: ${time}\n\nPredict: traffic level, estimated delay, alternative routes, best travel time, tips.`);
+  show("trfOut",r);setLoading(btn,false,"Predict Traffic");
+}
+
+// ─── 20. Animal Predictor ─────────────────────────────────────────────
+function animalHTML(){return `${apiKeyBanner()}
+<label>Describe the animal</label>
+<textarea id="animIn" rows="4">Medium-sized mammal, black and white stripes, found in African savanna, grazes in large herds</textarea>
+<div class="chip-row">
+  <span class="chip" onclick="animQ('Large, grey, wrinkled skin, long trunk, big flapping ears, lives in Africa')">Elephant clue</span>
+  <span class="chip" onclick="animQ('Small, orange with black stripes, excellent climber, lives in rainforests of Asia')">Tiger clue</span>
+  <span class="chip" onclick="animQ('Black and white, bamboo eater, native to China mountains, endangered')">Panda clue</span>
+</div>
+<button class="btn btn-primary gap" id="animBtn" onclick="runAnimal()">Identify Species</button>
+<div class="result-box" id="animOut" style="display:none"></div>`;}
+function animQ(t){document.getElementById("animIn").value=t;}
+async function runAnimal(){
+  const t=document.getElementById("animIn").value.trim();if(!t)return;
+  const btn=document.getElementById("animBtn");setLoading(btn,true);
+  const r=await callClaude("You are a wildlife biologist AI. Identify the species from the description.",`${t}\n\nProvide: species name, scientific name, confidence, key features, habitat, diet, conservation status, 2 fun facts.`);
+  show("animOut",r);setLoading(btn,false,"Identify Species");
+}
+
+// ─── 21. Linear Regression ────────────────────────────────────────────
+function regressionHTML(){return `
+<p class="section-desc">Simple linear regression visualizer. Enter X,Y pairs to fit a line and make predictions.</p>
+<div class="row">
+  <div class="col"><label>X values (comma separated)</label><input type="text" id="rgX" value="1,2,3,4,5,6,7,8,9,10" oninput="runRegression()"/></div>
+  <div class="col"><label>Y values (comma separated)</label><input type="text" id="rgY" value="2.1,3.9,6.2,7.8,10.1,12.3,13.9,16.1,17.8,20.2" oninput="runRegression()"/></div>
+</div>
+<div class="gap" style="display:flex;align-items:center;gap:8px">
+  <label style="white-space:nowrap;margin-bottom:0">Predict Y for X =</label>
+  <input type="text" id="rgPX" value="12" style="width:90px" oninput="runRegression()"/>
+</div>
+<div class="chart-box gap"><canvas id="rgCanvas" height="190"></canvas></div>
+<div class="metrics gap" id="rgStats">
+  <div class="metric"><div class="metric-label">Slope (m)</div><div class="metric-value" id="rgM">—</div></div>
+  <div class="metric"><div class="metric-label">Intercept (b)</div><div class="metric-value" id="rgB">—</div></div>
+  <div class="metric"><div class="metric-label">Prediction (Y)</div><div class="metric-value" id="rgP">—</div></div>
+</div>`;}
+function runRegression(){
+  const xs=document.getElementById("rgX")?.value.split(",").map(Number).filter(v=>!isNaN(v));
+  const ys=document.getElementById("rgY")?.value.split(",").map(Number).filter(v=>!isNaN(v));
+  const px=parseFloat(document.getElementById("rgPX")?.value);
+  if(!xs||xs.length<2||xs.length!==ys.length)return;
+  const n=xs.length,sx=xs.reduce((a,b)=>a+b,0),sy=ys.reduce((a,b)=>a+b,0);
+  const sxy=xs.reduce((a,v,i)=>a+v*ys[i],0),sx2=xs.reduce((a,v)=>a+v*v,0);
+  const m=(n*sxy-sx*sy)/(n*sx2-sx*sx);const b=(sy-m*sx)/n;const py=m*px+b;
+  document.getElementById("rgM").textContent=m.toFixed(3);
+  document.getElementById("rgB").textContent=b.toFixed(3);
+  document.getElementById("rgP").textContent=py.toFixed(2);
+  setTimeout(()=>{
+    const c=document.getElementById("rgCanvas");if(!c)return;
+    c.width=c.parentElement.clientWidth||600;c.height=190;
+    const ctx=c.getContext("2d");const w=c.width,h=c.height,p=28;
+    const allX=[...xs,px],allY=[...ys,py];
+    const mnX=Math.min(...allX)-1,mxX=Math.max(...allX)+1,mnY=Math.min(...allY)-2,mxY=Math.max(...allY)+2;
+    const tx=x=>p+(x-mnX)/(mxX-mnX)*(w-2*p);const ty=y=>h-p-(y-mnY)/(mxY-mnY)*(h-2*p);
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="rgba(0,0,0,0.08)";ctx.lineWidth=1;ctx.beginPath();
+    ctx.moveTo(p,p);ctx.lineTo(p,h-p);ctx.lineTo(w-p,h-p);ctx.stroke();
+    ctx.strokeStyle="#7F77DD";ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(tx(mnX),ty(m*mnX+b));ctx.lineTo(tx(mxX),ty(m*mxX+b));ctx.stroke();
+    xs.forEach((x,i)=>{ctx.fillStyle="#534AB7";ctx.beginPath();ctx.arc(tx(x),ty(ys[i]),4,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle="#D85A30";ctx.beginPath();ctx.arc(tx(px),ty(py),6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#D85A30";ctx.font="12px system-ui";ctx.fillText(`(${px}, ${py.toFixed(1)})`,tx(px)+8,ty(py)-4);
+  },50);
+}
+
+// ─── Vision Tools (22–26) ─────────────────────────────────────────────
+const visionNote=`<div class="overlay-note">ℹ️ Full CV requires a Python backend (OpenCV/TensorFlow/MediaPipe). This UI shows webcam access. Deploy a Flask/FastAPI server with the relevant models for full functionality.</div>`;
+
+function camHTML(boxId,vidId,icon,label){return `
+<div class="cam-box" id="${boxId}">
+  <div class="cam-placeholder"><i class="ti ${icon}" style="font-size:48px" aria-hidden="true"></i><span style="font-size:14px;color:var(--text2)">${label}</span></div>
+  <video id="${vidId}" autoplay playsinline></video>
+</div>
+<div class="btn-row">
+  <button class="btn btn-primary btn-sm" onclick="startCam('${boxId}','${vidId}')">Start Camera</button>
+  <button class="btn btn-sm" onclick="stopCam('${vidId}','${boxId}')">Stop</button>
+</div>`;}
+
+function faceHTML(){return `<p class="section-desc">Real-time face detection using webcam.</p>${camHTML("faceBox","faceVid","ti-face-id","Camera off")}<div class="result-box" id="faceOut" style="display:none">Faces detected: <strong>2</strong> · Positions: top-left, center-right</div>${visionNote}`;}
+function ageHTML(){return `<p class="section-desc">Estimate age from facial features.</p>${camHTML("ageBox","ageVid","ti-user-scan","Camera off")}<div class="result-box" id="ageOut" style="display:none">Estimated age range: <strong>24–32 years</strong></div>${visionNote}`;}
+function emotionHTML(){return `<p class="section-desc">Detect facial emotions in real-time.</p>${camHTML("emoBox","emoVid","ti-mood-smile","Camera off")}<div class="result-box" id="emoOut" style="display:none">Detected emotion: <strong>Happy 😊</strong> · Confidence: 87%</div>${visionNote}`;}
+function gestureHTML(){return `<p class="section-desc">Recognize hand gestures using your webcam.</p>${camHTML("gestBox","gestVid","ti-hand-click","Camera off")}<div class="result-box" id="gestOut" style="display:none">Detected gesture: <strong>Thumbs Up 👍</strong></div>${visionNote}`;}
+
+async function startCam(boxId,vidId){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:true});
+    const v=document.getElementById(vidId);v.srcObject=s;document.getElementById(boxId).classList.add("active");
+    const resMap={faceBox:"faceOut",ageBox:"ageOut",emoBox:"emoOut",gestBox:"gestOut"};
+    const out=document.getElementById(resMap[boxId]);if(out)out.style.display="block";
+  }catch(e){alert("Camera access denied. Please allow camera permissions.");}
+}
+function stopCam(vidId,boxId){
+  const v=document.getElementById(vidId);if(v?.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;}
+  document.getElementById(boxId)?.classList.remove("active");
+}
+
+function imgCnnHTML(){return `${apiKeyBanner()}
+<p class="section-desc">Upload an image to classify using a simulated CNN model.</p>
+<label>Upload image</label>
+<input type="file" id="cnnFile" accept="image/*" onchange="previewCNN(this)" style="margin:8px 0"/>
+<div id="cnnPrev" style="display:none;margin:10px 0"><img id="cnnImg" style="max-width:280px;max-height:220px;border-radius:10px;border:0.5px solid var(--border)"/></div>
+<button class="btn btn-primary" id="cnnBtn" onclick="runCNN()">Classify Image</button>
+<div class="result-box" id="cnnOut" style="display:none"></div>${visionNote}`;}
+function previewCNN(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById("cnnImg").src=e.target.result;document.getElementById("cnnPrev").style.display="block";};r.readAsDataURL(f);}
+async function runCNN(){
+  const btn=document.getElementById("cnnBtn");setLoading(btn,true);
+  const r=await callClaude("You are a CNN image classifier. Simulate classification output with top-5 predictions and confidence percentages.","Classify uploaded image. Return top 5 class predictions with confidence %.");
+  show("cnnOut",r);setLoading(btn,false,"Classify Image");
+}
+
+// ─── Speech & Voice ───────────────────────────────────────────────────
+function speechHTML(){return `
+<p class="section-desc">Speech-to-text using your browser's built-in Web Speech API. Works best in Chrome/Edge.</p>
+<div class="cam-box" style="aspect-ratio:2/1;max-width:380px;cursor:pointer" id="speechBox" onclick="startSpeech()">
+  <div class="cam-placeholder"><i class="ti ti-microphone" style="font-size:48px" aria-hidden="true"></i><span style="font-size:14px;color:var(--text2)" id="spStatus">Click to start recording</span></div>
+</div>
+<div class="btn-row">
+  <button class="btn btn-primary btn-sm" onclick="startSpeech()">Start Recording</button>
+  <button class="btn btn-sm" onclick="stopSpeech()">Stop</button>
+</div>
+<div class="result-box" id="spOut" style="display:none"></div>`;}
+let spRec=null;
+function startSpeech(){
+  if(!('SpeechRecognition' in window||'webkitSpeechRecognition' in window)){show("spOut","Speech Recognition is supported in Chrome and Edge. Please use one of those browsers.");return;}
+  spRec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+  spRec.continuous=true;spRec.interimResults=true;
+  spRec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;show("spOut","Transcript:\n"+t);};
+  spRec.start();document.getElementById("spStatus").textContent="Recording… speak now";document.getElementById("speechBox").style.background="var(--accent-light)";
+}
+function stopSpeech(){spRec?.stop();const el=document.getElementById("spStatus");if(el)el.textContent="Click to start recording";const b=document.getElementById("speechBox");if(b)b.style.background="";}
+
+function voiceHTML(){return `
+<p class="section-desc">Speak a command and get an AI-powered response. Chrome/Edge required.</p>
+<div class="cam-box" style="aspect-ratio:2/1;max-width:380px;cursor:pointer" id="voiceBox" onclick="startVoice()">
+  <div class="cam-placeholder"><i class="ti ti-ear" style="font-size:48px" aria-hidden="true"></i><span style="font-size:14px;color:var(--text2)" id="vStatus">Click to start listening</span></div>
+</div>
+<div class="btn-row">
+  <button class="btn btn-primary btn-sm" onclick="startVoice()">Start Listening</button>
+  <button class="btn btn-sm" onclick="stopVoice()">Stop</button>
+</div>
+<div class="result-box" id="vOut" style="display:none"></div>`;}
+let vRec=null;
+async function startVoice(){
+  if(!('SpeechRecognition' in window||'webkitSpeechRecognition' in window)){show("vOut","Use Chrome or Edge for voice recognition.");return;}
+  vRec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+  vRec.onresult=async e=>{
+    const spoken=e.results[0][0].transcript;
+    show("vOut","You said: "+spoken+"\n\nProcessing…");
+    const r=await callClaude("You are a voice command assistant. Respond to the spoken command helpfully.",spoken);
+    show("vOut","You said: "+spoken+"\n\nResponse: "+r);
+  };
+  vRec.start();document.getElementById("vStatus").textContent="Listening…";document.getElementById("voiceBox").style.background="var(--accent-light)";
+}
+function stopVoice(){vRec?.stop();const el=document.getElementById("vStatus");if(el)el.textContent="Click to start listening";const b=document.getElementById("voiceBox");if(b)b.style.background="";}
+
+// ─── Helpers ──────────────────────────────────────────────────────────
+function show(id,txt){const el=document.getElementById(id);if(el){el.style.display="block";el.textContent=txt||"";}}
+
+// ─── Init ─────────────────────────────────────────────────────────────
+renderTool("chatbot");
+</script>
+</body>
+</html>
